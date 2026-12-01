@@ -4,7 +4,7 @@
 
 Trains a 2-hidden-layer MLP (`784 -> 128 -> 64 -> 10`, ReLU, dropout 0.2) on MNIST using PyTorch and Adam (`lr=1e-3`, batch size 64, 10 epochs), and serves the trained weights (`model.pt`) via FastAPI and Docker.
 
-Tracked in MLflow (`experiment="mnist-mlops"`) (W&B banned both my accounts for no reason and hasn't replied my customer support email):
+Tracked in MLflow (`experiment="mnist-mlops"`) (W&B banned both my accounts for no reason and hasn't replied my customer support email but I have prior experience and certifications in MLflow):
 - Hyperparameters: `learning_rate`, `epochs`, `batch_size`, `hidden_layers`, `dropout_rate`
 - Step metrics: `train/loss`, `train/grad_norm`, `train/param_norm`, `train/lr`
 - Epoch metrics: `train/epoch_loss`, `val/loss`, `val/accuracy`, `val/precision`, `val/recall`
