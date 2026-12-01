@@ -28,22 +28,16 @@ jobs:
       - name: Run tests
         run: pytest
 
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Build and push Docker image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          tags: |
-            ghcr.io/${{ github.repository }}:latest
-            ghcr.io/${{ github.repository }}:${{ github.sha }}
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          IMAGE="ghcr.io/$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]'):latest"
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
 
-      - name: Trigger deployment hook
-        if: ${{ secrets.DEPLOY_HOOK_URL != '' }}
-        run: curl -fsSL -X POST "${{ secrets.DEPLOY_HOOK_URL }}"
+      - name: Deploy
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}
+        run: '[ -n "$DEPLOY_HOOK_URL" ] && curl -fsSL -X POST "$DEPLOY_HOOK_URL" || echo "No DEPLOY_HOOK_URL set, skipping."'
