@@ -3,12 +3,29 @@ from pathlib import Path
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from PIL import Image, UnidentifiedImageError
 import torch
+import torch.nn as nn
 import torchvision.transforms as transforms
-
-from train import LogisticRegression
 
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 MODEL_PATH = Path(__file__).with_name("model.pt")
+
+
+class LogisticRegression(nn.Module):
+    """MLP classifier over flattened MNIST images (matches train.py)."""
+
+    def __init__(self, input_dim, output_dim, hidden_layers=(128, 64), dropout_rate=0.2):
+        super().__init__()
+        layers = []
+        prev = input_dim
+        for width in hidden_layers:
+            layers += [nn.Linear(prev, width), nn.ReLU(), nn.Dropout(dropout_rate)]
+            prev = width
+        layers.append(nn.Linear(prev, output_dim))
+        self.net = nn.Sequential(*layers)
+
+    def forward(self, x):
+        return self.net(x.flatten(1))
+
 
 app = FastAPI(title="MNIST Classifier API")
 
